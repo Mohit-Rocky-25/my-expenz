@@ -1,0 +1,10 @@
+{
+  "name": "my-expenz",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first personal expense and budget tracker.",
+  "scripts": {
+    "start": "npx --yes serve -l 3000 .",
+    "check": "node --check app.js"
+  }
+}

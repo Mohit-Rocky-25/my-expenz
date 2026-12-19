@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("my-expenz-theme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  </script>
+  <meta name="description" content="My Expenz — a fast, private, local-first personal expense and budget tracker.">
+  <title>My Expenz — Personal Expense Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cpath d='M9 21l5-5 4 3 5-7' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='23' cy='12' r='2' fill='white'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 17l6-6 4 3 6-8" />
+            <circle cx="20" cy="6" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand-title">My Expenz</h1>
+          <p class="brand-subtitle">Local-first expense &amp; budget tracker</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <label class="visually-hidden" for="currency-select">Currency</label>
+        <select id="currency-select" name="currency" class="btn-control select-compact" title="Display currency">
+          <option value="INR">INR (₹)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+
+        <button type="button" id="open-budget-btn" class="btn btn-ghost">Set budget</button>
+
+        <button type="button" id="theme-toggle" class="btn btn-icon" aria-label="Toggle color scheme">
+          <span class="icon-to-dark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+          </span>
+          <span class="icon-to-light" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+          </span>
+          <span class="visually-hidden theme-label-dark">Switch to dark theme</span>
+          <span class="visually-hidden theme-label-light">Switch to light theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section aria-label="Financial summary" class="summary-grid">
+      <article class="card stat-card">
+        <p class="stat-label">Net Balance</p>
+        <p class="stat-value" id="stat-balance">₹0.00</p>
+        <p class="stat-meta" id="stat-count">0 entries recorded</p>
+      </article>
+
+      <article class="card stat-card stat-income">
+        <p class="stat-label">Total Income</p>
+        <p class="stat-value" id="stat-income">₹0.00</p>
+        <p class="stat-meta" id="stat-income-month">This month: ₹0.00</p>
+      </article>
+
+      <article class="card stat-card stat-expense">
+        <p class="stat-label">Total Expenses</p>
+        <p class="stat-value" id="stat-expense">₹0.00</p>
+        <p class="stat-meta" id="stat-expense-month">This month: ₹0.00</p>
+      </article>
+
+      <article class="card stat-card stat-budget">
+        <div class="budget-head">
+          <p class="stat-label">Monthly Budget</p>
+          <span class="badge" id="budget-status-badge">Not set</span>
+        </div>
+        <p class="stat-value" id="stat-budget-remaining">No limit</p>
+        <progress id="budget-progress" class="budget-bar" max="100" value="0" aria-label="Monthly budget usage"></progress>
+        <p class="stat-meta" id="stat-budget-detail">Click "Set budget" to track monthly spend.</p>
+      </article>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card form-panel" aria-labelledby="add-entry-heading">
+        <h2 id="add-entry-heading" class="section-title">Add Transaction</h2>
+
+        <form id="tx-form" aria-labelledby="add-entry-heading" novalidate>
+          <fieldset class="type-toggle">
+            <legend class="field-legend">Type</legend>
+            <div class="segmented">
+              <input type="radio" id="type-expense" name="type" value="expense" checked>
+              <label for="type-expense">Expense</label>
+              <input type="radio" id="type-income" name="type" value="income">
+              <label for="type-income">Income</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="tx-title">Description <span aria-hidden="true">*</span></label>
+            <span id="title-hint" class="hint">Short note like "Metro pass" or "Freelance payout".</span>
+            <input
+              type="text"
+              id="tx-title"
+              name="title"
+              required
+              minlength="2"
+              maxlength="60"
+              aria-describedby="title-hint"
+              data-error="title-error"
+              enterkeyhint="next"
+              autocomplete="off"
+            >
+            <div id="title-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Enter a description of 2 to 60 characters.
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="tx-amount">Amount <span aria-hidden="true">*</span></label>
+              <span id="amount-hint" class="hint">Positive value, up to 2 decimals.</span>
+              <input
+                type="text"
+                id="tx-amount"
+                name="amount"
+                inputmode="decimal"
+                pattern="\d+(\.\d{1,2})?"
+                required
+                aria-describedby="amount-hint"
+                data-error="amount-error"
+                enterkeyhint="next"
+                autocomplete="off"
+              >
+              <div id="amount-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter a positive number (e.g. 250 or 99.50).
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tx-date">Date <span aria-hidden="true">*</span></label>
+              <input
+                type="date"
+                id="tx-date"
+                name="date"
+                required
+                data-error="date-error"
+                enterkeyhint="next"
+              >
+              <div id="date-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Pick a valid transaction date.
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tx-category">Category <span aria-hidden="true">*</span></label>
+            <select id="tx-category" name="category" required data-error="category-error"></select>
+            <div id="category-error" class="error-msg">
+              <span role="img" aria-label="Error">!</span> Select a category.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="tx-submit-btn">Save Expense</button>
+        </form>
+      </section>
+
+      <section class="card chart-panel" aria-labelledby="breakdown-heading">
+        <div class="panel-header">
+          <h2 id="breakdown-heading" class="section-title">Expense Breakdown</h2>
+          <span class="muted small" id="breakdown-scope">Current month</span>
+        </div>
+        <div id="category-bars" class="category-bars"></div>
+      </section>
+    </div>
+
+    <section class="card table-panel" aria-labelledby="transactions-heading">
+      <div class="panel-header table-panel-header">
+        <h2 id="transactions-heading" class="section-title">Transactions</h2>
+        <div class="toolbar-actions">
+          <button type="button" id="export-csv-btn" class="btn btn-ghost">Export CSV</button>
+          <button type="button" id="open-clear-btn" class="btn btn-danger-ghost">Clear all</button>
+        </div>
+      </div>
+
+      <search class="filter-bar" aria-label="Filter transactions">
+        <form id="filter-form" class="filter-grid">
+          <div class="field">
+            <label for="filter-q">Search</label>
+            <input
+              type="search"
+              id="filter-q"
+              name="q"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="search"
+              placeholder="Find description or category..."
+            >
+          </div>
+
+          <div class="field">
+            <label for="filter-type">Type</label>
+            <select id="filter-type" name="type">
+              <option value="all">All types</option>
+              <option value="expense">Expenses</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-category">Category</label>
+            <select id="filter-category" name="category">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-month">Month</label>
+            <input type="month" id="filter-month" name="month">
+          </div>
+
+          <button type="button" id="reset-filters-btn" class="btn btn-ghost align-end">Reset</button>
+        </form>
+      </search>
+
+      <div tabindex="0" role="region" aria-labelledby="transactions-table-caption" class="table-wrapper">
+        <table id="transactions-table">
+          <caption id="transactions-table-caption" class="visually-hidden">Filtered list of income and expense transactions</caption>
+          <thead>
+            <tr>
+              <th scope="col">Description</th>
+              <th scope="col">Category</th>
+              <th scope="col">Type</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="num-col">Amount</th>
+              <th scope="col" class="action-col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p class="empty-title">No transactions match yet</p>
+        <p class="muted">Add your first entry above or reset the active filters.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <p class="muted small">My Expenz stores all data privately in your browser's local storage. No account or server required.</p>
+  </footer>
+
+  <dialog id="budget-dialog" closedby="any" aria-labelledby="budget-dialog-title">
+    <form method="dialog" id="budget-form" class="dialog-body" novalidate>
+      <h2 id="budget-dialog-title" class="section-title">Monthly Budget Limit</h2>
+      <p class="muted small">Set a target spend limit for the current month. Enter 0 to clear it.</p>
+      <div class="field">
+        <label for="budget-input">Limit amount</label>
+        <input
+          type="text"
+          id="budget-input"
+          name="budget"
+          inputmode="decimal"
+          pattern="\d+(\.\d{1,2})?"
+          required
+          data-error="budget-error"
+        >
+        <div id="budget-error" class="error-msg">
+          <span role="img" aria-label="Error">!</span> Enter 0 or a positive number.
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-budget-btn" class="btn btn-ghost">Cancel</button>
+        <button type="submit" value="save" class="btn btn-primary">Save Budget</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="clear-dialog" closedby="any" aria-labelledby="clear-dialog-title">
+    <form method="dialog" class="dialog-body">
+      <h2 id="clear-dialog-title" class="section-title">Clear all transactions?</h2>
+      <p class="muted small">This removes every saved income and expense entry from this browser. Export a CSV first if you want a backup.</p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-ghost">Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Clear everything</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="status-toast" role="status" aria-live="polite" class="toast" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
