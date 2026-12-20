@@ -28,13 +28,29 @@ Then visit `http://localhost:3000`.
 
 ```text
 my-expenz/
-├── index.html      # App layout, semantic forms, dialogs, and responsive table
-├── styles.css      # Theme tokens, light/dark modes, responsive grid & card table
-├── app.js          # Local storage state, CRUD, filters, budget & CSV export
-├── package.json    # Project metadata and helper scripts
-├── .gitignore      # Ignore OS, editor, and temporary files
-└── README.md       # Documentation
+├── index.html, styles.css, app.js   # Existing local-first web expense tracker (preserved)
+├── android/                         # Native Kotlin + Jetpack Compose + Material 3 Android app
+│   └── app/src/main/java/com/myexpenz/app/
+│       ├── domain/                  # Canonical models, allowlisted parsers, dedup, analytics, CSV
+│       ├── data/                    # Room + SQLCipher + Android Keystore + outbox + backend contract
+│       ├── service/                 # Real NotificationListenerService + permission helper
+│       ├── sync/                    # WorkManager durable background sync worker
+│       └── ui/                      # Dark (obsidian + lime) & Light (white + cobalt) Compose UI
+└── docs/
+    ├── API_CONTRACT.md              # Multi-platform backend sync contract (pending backend)
+    └── REAL_DEVICE_TEST_PROTOCOL.md # Physical Android device validation checklist
 ```
+
+## Android App Quick Start
+
+Open `android/` in **Android Studio** (Android SDK 35, JDK 17+) to sync Gradle and run:
+
+```bash
+./gradlew testDebugUnitTest
+./gradlew assembleDebug
+```
+
+See [docs/REAL_DEVICE_TEST_PROTOCOL.md](docs/REAL_DEVICE_TEST_PROTOCOL.md) for physical device testing steps and [docs/API_CONTRACT.md](docs/API_CONTRACT.md) for backend integration requirements.
 
 ## Roadmap
 

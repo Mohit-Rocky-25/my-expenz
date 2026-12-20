@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg_dark">#0A110E</color>
+    <color name="splash_bg_light">#F5F6F8</color>
+    <color name="brand_lime">#C8F528</color>
+    <color name="brand_cobalt">#2563EB</color>
+</resources>
