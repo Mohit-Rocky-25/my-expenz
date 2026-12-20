@@ -69,6 +69,8 @@
   let manageExpanded = false;
   let txMode = "all";
   let txSourceFilter = "all";
+  let selectedBudgetPeriod = "DAILY";
+  let notifiedAlerts = new Set();
   let toastTimer;
 
   const saveState = () => {
@@ -281,8 +283,65 @@
     saveState();
 
     trace.push("5. STORAGE: Saved normalized INR record. Raw alert discarded.");
+    checkBudgetAlerts(true);
     renderAll();
     return { ok: true, trace, tx };
+  };
+
+  // =========================================================================
+  // DAILY / WEEKLY / MONTHLY BUDGET EVALUATION + BROWSER ALERTS
+  // =========================================================================
+  const periodKeyFor = (period, date = new Date()) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    if (period === "DAILY") return `${y}-${m}-${d}`;
+    if (period === "WEEKLY") {
+      const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = copy.getDay() || 7; // Mon=1..Sun=7
+      copy.setDate(copy.getDate() - (day - 1));
+      return `W:${copy.getFullYear()}-${String(copy.getMonth() + 1).padStart(2, "0")}-${String(copy.getDate()).padStart(2, "0")}`;
+    }
+    return `${y}-${m}`;
+  };
+
+  const computeBudgetStatuses = () => {
+    const now = new Date();
+    return state.budgets.map((b) => {
+      const period = b.period || "MONTHLY";
+      const targetKey = periodKeyFor(period, now);
+      const spent = state.transactions
+        .filter((tx) => {
+          if (tx.direction !== "DEBIT" || tx.status === "FAILED" || tx.status === "REVERSED") return false;
+          if (b.category !== "OVERALL" && tx.category !== b.category) return false;
+          return periodKeyFor(period, new Date(tx.occurredAt)) === targetKey;
+        })
+        .reduce((sum, tx) => sum + tx.amountMinor, 0);
+      const ratio = b.limitMinor > 0 ? spent / b.limitMinor : 0;
+      return { ...b, period, targetKey, spent, ratio, pct: Math.round(ratio * 100) };
+    });
+  };
+
+  const checkBudgetAlerts = (fireSystemNotification = false) => {
+    const statuses = computeBudgetStatuses();
+    const activeAlerts = statuses.filter((s) => s.ratio >= 0.8);
+    if (fireSystemNotification) {
+      activeAlerts.forEach((s) => {
+        const level = s.ratio > 1 ? "OVER" : "WARN";
+        const key = `${s.id}:${s.targetKey}:${level}`;
+        if (notifiedAlerts.has(key)) return;
+        notifiedAlerts.add(key);
+        const label = `${s.period} ${s.category === "OVERALL" ? "Total" : s.category}`;
+        const msg = s.ratio > 1
+          ? `Exceeded ${label} limit (${money(s.spent, false)} / ${money(s.limitMinor, false)})`
+          : `Reached ${s.pct}% of ${label} limit (${money(s.spent, false)} / ${money(s.limitMinor, false)})`;
+        showToast(msg);
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification("My Expenz Limit Alert", { body: msg }); } catch {}
+        }
+      });
+    }
+    return activeAlerts;
   };
 
   // =========================================================================
@@ -452,6 +511,25 @@
       deltaPill.className = "delta-pill";
     }
 
+    // Live budget alert banner on Home when any daily/weekly/monthly limit >= 80%
+    const alertSlot = document.getElementById("home-alert-slot");
+    const alerts = checkBudgetAlerts(false);
+    alertSlot.textContent = "";
+    if (alerts.length > 0) {
+      const top = alerts.sort((x, y) => y.ratio - x.ratio)[0];
+      const isOver = top.ratio > 1;
+      const banner = document.createElement("div");
+      banner.className = `alert-banner${isOver ? " over" : ""}`;
+      banner.innerHTML = `
+        <div class="alert-banner-copy">
+          <strong>${isOver ? "LIMIT EXCEEDED" : "APPROACHING LIMIT"} · ${top.period}</strong>
+          <span>${top.category === "OVERALL" ? "Overall" : top.category}: ${money(top.spent, false)} of ${money(top.limitMinor, false)} (${top.pct}%)</span>
+        </div>
+        <button type="button" class="link-mono" id="alert-goto-budgets">VIEW</button>`;
+      alertSlot.append(banner);
+      banner.querySelector("#alert-goto-budgets").addEventListener("click", () => switchTab("budgets"));
+    }
+
     renderTrendChart(a.cumulative);
 
     const stacked = document.getElementById("home-stacked-section");
@@ -585,31 +663,49 @@
       </div>` : ""}`;
   };
 
-  const renderBudgetsTab = (a) => {
+  const renderBudgetsTab = () => {
+    const statusEl = document.getElementById("budget-notif-status");
+    const alertBtn = document.getElementById("btn-enable-browser-alerts");
+    if (!("Notification" in window)) {
+      statusEl.textContent = "In-app alerts active at 80% & 100%";
+      alertBtn.hidden = true;
+    } else if (Notification.permission === "granted") {
+      statusEl.textContent = "Browser + in-app alerts ON at 80% & 100%";
+      alertBtn.textContent = "ALERTS ON";
+      alertBtn.disabled = true;
+    } else if (Notification.permission === "denied") {
+      statusEl.textContent = "Browser alerts blocked — in-app alerts still ON";
+      alertBtn.hidden = true;
+    } else {
+      statusEl.textContent = "In-app alerts ON · tap to enable OS alerts";
+      alertBtn.hidden = false;
+      alertBtn.disabled = false;
+      alertBtn.textContent = "ENABLE ALERTS";
+    }
+
     const wrap = document.getElementById("budgets-content");
-    if (!state.budgets.length) {
-      wrap.innerHTML = `<div class="card empty-card"><span class="eyebrow">NO LIMITS</span><h3>No budgets set yet</h3><p>Add an overall monthly cap or category limit to track spend in real time.</p></div>`;
+    const statuses = computeBudgetStatuses();
+    if (!statuses.length) {
+      wrap.innerHTML = `<div class="card empty-card"><span class="eyebrow">NO LIMITS</span><h3>No limits set yet</h3><p>Set a Daily, Weekly, or Monthly cap to receive alerts when you hit 80% or 100%.</p></div>`;
       return;
     }
     wrap.textContent = "";
-    state.budgets.forEach((b) => {
-      const spent = b.category === "OVERALL" ? a.curSpend : (a.categories.find((c) => c.name === b.category)?.amt || 0);
-      const ratio = b.limitMinor > 0 ? spent / b.limitMinor : 0;
-      const pct = Math.round(ratio * 100);
-      const color = ratio > 1 ? "var(--error)" : ratio >= 0.8 ? "var(--warn)" : "var(--green)";
+    statuses.forEach((b) => {
+      const color = b.ratio > 1 ? "var(--error)" : b.ratio >= 0.8 ? "var(--warn)" : "var(--green)";
       const card = document.createElement("div");
       card.className = "card budget-card";
       card.style.marginBottom = "10px";
       card.innerHTML = `
         <div class="budget-card-head">
           <div>
-            <strong>${b.category === "OVERALL" ? "Overall Monthly Budget" : b.category}</strong>
-            <span class="row-sub">${money(spent, false)} of ${money(b.limitMinor, false)} (${pct}%)</span>
+            <span class="eyebrow accent-eyebrow">${b.period}</span>
+            <strong style="display:block;margin-top:4px">${b.category === "OVERALL" ? "Overall Spending Limit" : b.category}</strong>
+            <span class="row-sub">${money(b.spent, false)} of ${money(b.limitMinor, false)} (${b.pct}%)</span>
           </div>
           <button type="button" class="icon-ghost-btn" aria-label="Delete budget">✕</button>
         </div>
-        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(Math.max(pct, 2), 100)}%;background:${color}"></div></div>
-        <span class="mono-xs" style="color:${color}">${ratio > 1 ? `${money(spent - b.limitMinor, false)} OVER LIMIT` : `${money(b.limitMinor - spent, false)} REMAINING`}</span>`;
+        <div class="prog-track"><div class="prog-fill" style="width:${Math.min(Math.max(b.pct, 2), 100)}%;background:${color}"></div></div>
+        <span class="mono-xs" style="color:${color}">${b.ratio > 1 ? `${money(b.spent - b.limitMinor, false)} OVER LIMIT` : `${money(b.limitMinor - b.spent, false)} REMAINING`}</span>`;
       card.querySelector("button").addEventListener("click", () => {
         state.budgets = state.budgets.filter((x) => x.id !== b.id);
         saveState(); renderAll();
@@ -903,16 +999,29 @@
   });
 
   const budgetScope = document.getElementById("budget-scope");
-  budgetScope.innerHTML = `<option value="OVERALL">Overall Monthly Budget</option>` +
+  budgetScope.innerHTML = `<option value="OVERALL">Overall Spending</option>` +
     CATEGORIES.filter((c) => c !== "Income" && c !== "Refund").map((c) => `<option value="${c}">${c}</option>`).join("");
+  document.querySelectorAll("#budget-period-chips [data-period]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedBudgetPeriod = btn.dataset.period;
+      document.querySelectorAll("#budget-period-chips [data-period]").forEach((x) => x.classList.toggle("active", x === btn));
+    });
+  });
+  document.getElementById("btn-enable-browser-alerts").addEventListener("click", async () => {
+    if (!("Notification" in window)) return;
+    const perm = await Notification.requestPermission();
+    showToast(perm === "granted" ? "LIMIT ALERTS ENABLED" : "IN-APP ALERTS ACTIVE");
+    renderBudgetsTab();
+  });
   document.getElementById("btn-add-budget").addEventListener("click", () => { document.getElementById("budget-amount").value = ""; document.getElementById("budget-dialog").showModal(); });
   document.getElementById("btn-save-budget").addEventListener("click", () => {
     const val = parseFloat(document.getElementById("budget-amount").value);
     if (!Number.isFinite(val) || val <= 0) { showToast("ENTER A POSITIVE LIMIT"); return; }
     const cat = budgetScope.value;
-    state.budgets = state.budgets.filter((b) => b.category !== cat);
-    state.budgets.push({ id: `b_${cat}`, category: cat, limitMinor: Math.round(val * 100) });
-    saveState(); document.getElementById("budget-dialog").close(); renderAll(); showToast("BUDGET SAVED");
+    const id = `b_${selectedBudgetPeriod}_${cat}`;
+    state.budgets = state.budgets.filter((b) => b.id !== id);
+    state.budgets.push({ id, period: selectedBudgetPeriod, category: cat, limitMinor: Math.round(val * 100) });
+    saveState(); document.getElementById("budget-dialog").close(); checkBudgetAlerts(true); renderAll(); showToast(`${selectedBudgetPeriod} LIMIT SAVED`);
   });
 
   document.getElementById("btn-export-csv").addEventListener("click", () => {
