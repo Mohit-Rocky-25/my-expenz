@@ -168,14 +168,16 @@
     document.head.appendChild(s);
   };
 
-  const renderGoogleButton = () => {
-    const slot = document.getElementById("google-btn-slot");
-    const note = document.getElementById("auth-config-note");
-    slot.textContent = "";
-    if (remoteConfig.googleAuthEnabled && remoteConfig.googleClientId && window.google?.accounts?.id) {
-      note.hidden = true;
+  let gisInitialized = false;
+  let lastGisTheme = null;
+
+  const ensureGisInitialized = () => {
+    if (!window.google?.accounts?.id || !remoteConfig.googleClientId) return false;
+    if (!gisInitialized) {
       window.google.accounts.id.initialize({
         client_id: remoteConfig.googleClientId,
+        auto_select: false,
+        cancel_on_tap_outside: true,
         callback: (response) => {
           const payload = decodeJwtPayloadSafe(response?.credential);
           if (!payload?.email) {
@@ -195,16 +197,45 @@
           if (pendingAction) { const fn = pendingAction; pendingAction = null; fn(); }
         },
       });
-      window.google.accounts.id.renderButton(slot, { theme: "filled_black", size: "large", shape: "pill" });
-    } else {
+      // Prevent Google from silently auto-selecting any previously used account
+      try { window.google.accounts.id.disableAutoSelect(); } catch {}
+      gisInitialized = true;
+    }
+    return true;
+  };
+
+  const renderGoogleButton = () => {
+    const slot = document.getElementById("google-btn-slot");
+    const note = document.getElementById("auth-config-note");
+    const wantedTheme = currentTheme() === "dark" ? "filled_black" : "outline";
+
+    if (remoteConfig.googleAuthEnabled && remoteConfig.googleClientId && ensureGisInitialized()) {
+      note.hidden = true;
+      if (slot.childElementCount === 0 || lastGisTheme !== wantedTheme) {
+        slot.textContent = "";
+        const btnWidth = Math.min(300, Math.max(220, Math.floor(slot.clientWidth || 260)));
+        window.google.accounts.id.renderButton(slot, {
+          type: "standard",
+          theme: wantedTheme,
+          size: "large",
+          text: "signin_with",
+          shape: "pill",
+          logo_alignment: "left",
+          width: btnWidth,
+        });
+        lastGisTheme = wantedTheme;
+      }
+    } else if (!remoteConfig.googleAuthEnabled) {
+      slot.textContent = "";
       note.hidden = false;
       note.textContent = "Google Sign-In is not configured on this deployment yet. Add GOOGLE_CLIENT_ID in Vercel Environment Variables to enable real Google OAuth.";
     }
   };
 
   const openAuthDialog = () => {
+    const dlg = document.getElementById("auth-dialog");
+    if (!dlg.open) dlg.showModal();
     renderGoogleButton();
-    document.getElementById("auth-dialog").showModal();
   };
 
   const updateAiBadge = () => {
