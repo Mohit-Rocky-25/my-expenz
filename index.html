@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
   <script src="theme-init.js"></script>
-  <title>My Expenz — Automated INR Expense Intelligence</title>
-  <meta name="description" content="Zero-config automatic INR expense tracking with encrypted on-device storage, Google Sign-In, and strict privacy.">
+  <title>My Expenz — AI-Powered INR Expense Intelligence</title>
+  <meta name="description" content="Upload bank or UPI statements for instant Groq AI parsing, ask AI about your INR spending, or auto-track live on Android.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -15,21 +15,19 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Live Status Bar -->
+    <!-- Signature git-wrapped.com Live Bar -->
     <div class="live-bar">
       <div class="live-left">
         <span class="live-dot" aria-hidden="true"></span>
-        <span class="mono-live" id="live-bar-text">AES-256-GCM · ZERO-XSS · INR</span>
+        <span class="mono-live" id="live-bar-text">GROQ AI · AES-256-GCM · INR</span>
       </div>
-      <div class="live-right">
-        <button type="button" class="theme-switch-btn" id="btn-theme-global" aria-label="Switch theme">
-          <span class="theme-label-dark">LIGHT</span>
-          <span class="theme-label-light">DARK</span>
-        </button>
-      </div>
+      <button type="button" class="theme-switch-btn" id="btn-theme-global" aria-label="Switch theme">
+        <span class="theme-label-dark">LIGHT</span>
+        <span class="theme-label-light">DARK</span>
+      </button>
     </div>
 
-    <!-- Single Clean App Header -->
+    <!-- Clean Single Header -->
     <header class="app-header">
       <div class="brand">
         <span class="brand-square" aria-hidden="true">
@@ -37,20 +35,29 @@
         </span>
         <span class="brand-name">My Expenz</span>
       </div>
-      <button type="button" class="auth-pill" id="btn-auth-header">Sign in</button>
+      <div class="header-right">
+        <button type="button" class="auth-pill" id="btn-auth-header">Sign in</button>
+        <button type="button" class="icon-circle-btn" id="btn-open-controls" aria-label="Open security and account controls" title="Controls">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+        </button>
+      </div>
     </header>
 
-    <!-- Scrollable Main Area -->
+    <!-- Main Scrollable Viewport -->
     <main class="screen-scroll" id="screen-scroll">
-      <!-- ===== TAB 1: HOME (Clean, focused, zero onboarding slide split) ===== -->
+      <!-- ===== TAB 1: HOME (Complete, crisp, zero vanished content) ===== -->
       <section class="tab-panel" id="tab-home">
         <div id="home-alert-slot"></div>
 
         <div class="page-head">
-          <span class="eyebrow accent-eyebrow" id="home-month-tag">DEC 2026</span>
+          <span class="eyebrow accent-eyebrow" id="home-month-tag">INR EXPENSE INTELLIGENCE</span>
           <h1 class="display-h1">Let your money organize itself.</h1>
+          <p class="lead">
+            Drop a bank or UPI statement and Groq AI extracts your whole month in seconds — or connect our Android APK for live background tracking.
+          </p>
         </div>
 
+        <!-- Spending Summary Card -->
         <div class="card hero-card">
           <div class="hero-top">
             <span class="eyebrow">SPENT THIS MONTH</span>
@@ -58,14 +65,16 @@
           </div>
           <div class="hero-amount" id="home-spend-total">₹0</div>
           <div class="hero-delta-row">
-            <span class="delta-pill" id="home-delta-pill">READY TO TRACK</span>
+            <span class="delta-pill" id="home-delta-pill">READY FOR DATA</span>
           </div>
-          <div class="chart-wrap" id="home-trend-chart" aria-label="Monthly spending trend"></div>
+          <div class="chart-wrap" id="home-trend-chart" aria-label="Cumulative spending trend"></div>
+          <div class="stacked-section" id="home-stacked-section" hidden></div>
         </div>
 
+        <!-- Compact Metric Pair -->
         <div class="metric-grid">
           <div class="card metric-tile">
-            <span class="eyebrow">DETECTED</span>
+            <span class="eyebrow">ENTRIES</span>
             <strong id="home-count-val">0</strong>
           </div>
           <div class="card metric-tile">
@@ -74,35 +83,132 @@
           </div>
         </div>
 
-        <div class="card cta-card">
-          <div class="cta-card-copy">
-            <strong class="card-h3" id="home-cta-title">Universal Auto-Tracking</strong>
-            <p class="body-sm muted" id="home-cta-sub">
-              One permission auto-detects every bank &amp; UPI notification via smart content classification — no manual app picking.
-            </p>
+        <!-- Clear Action Box: How Data Actually Enters My Expenz -->
+        <div class="card flow-card" id="home-how-card">
+          <span class="eyebrow accent-eyebrow">HOW DATA IS COLLECTED</span>
+          <h2 class="card-h2">Three real ways — zero manual forms</h2>
+          <div class="flow-steps">
+            <div class="flow-step">
+              <span class="step-num">01</span>
+              <div>
+                <strong>AI Statement &amp; Batch Import (Live here)</strong>
+                <span class="sec-sub">Upload HDFC, ICICI, SBI, PhonePe, Paytm CSV/TXT or paste a month of bank alerts. Groq AI extracts &amp; categorizes everything at once.</span>
+              </div>
+            </div>
+            <div class="flow-step">
+              <span class="step-num">02</span>
+              <div>
+                <strong>Ask AI Copilot (Live here)</strong>
+                <span class="sec-sub">Ask where money leaked, check daily limits, or spot recurring bills using your real anonymized INR summary.</span>
+              </div>
+            </div>
+            <div class="flow-step">
+              <span class="step-num">03</span>
+              <div>
+                <strong>Live Android Auto-Tracking (APK)</strong>
+                <span class="sec-sub">Browsers cannot read Android push notifications. Install the native Kotlin APK in <code>android/</code> for true real-time UPI/bank capture.</span>
+              </div>
+            </div>
           </div>
-          <button type="button" class="btn-primary-pill" id="btn-home-primary">
-            <span id="btn-home-primary-label">Sign in &amp; Activate</span>
-            <span aria-hidden="true">→</span>
-          </button>
+
+          <div class="cta-stack">
+            <button type="button" class="btn-primary-pill" id="btn-home-import">
+              <span>Import Statement with AI</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn-ghost-pill" id="btn-home-load-sample">Preview with sample INR month</button>
+          </div>
+        </div>
+
+        <!-- Compact Trust Row -->
+        <div class="trust-strip">
+          <span class="trust-chip">AES-256-GCM</span>
+          <span class="trust-chip">Zero-XSS</span>
+          <span class="trust-chip">No OTP / PIN</span>
+          <span class="trust-chip">Rate-Limited</span>
         </div>
 
         <div class="dashed-rule"></div>
 
         <div class="section-row">
           <h2 class="section-h2">Recent activity</h2>
-          <button type="button" class="link-mono" id="btn-view-all-tx">ACTIVITY →</button>
+          <button type="button" class="link-mono" id="btn-view-all-tx">VIEW ALL →</button>
         </div>
 
         <div id="home-recent-list"></div>
       </section>
 
-      <!-- ===== TAB 2: ACTIVITY (Ledger + Insights unified — zero bloated tabs) ===== -->
+      <!-- ===== TAB 2: IMPORT (Real Groq AI Batch Extraction + File Upload) ===== -->
+      <section class="tab-panel" id="tab-import" hidden>
+        <div class="page-head">
+          <span class="eyebrow accent-eyebrow">GROQ AI PARSER</span>
+          <h1 class="display-h2">Import Data</h1>
+          <p class="sec-sub">Drop a statement file or paste multiple bank/UPI lines — zero manual entry.</p>
+        </div>
+
+        <!-- File Upload Card -->
+        <div class="card upload-card">
+          <div class="upload-head">
+            <div>
+              <strong class="row-title">Upload Bank or UPI Statement</strong>
+              <span class="sec-sub">Supports `.csv`, `.tsv`, `.txt` (max 6,000 chars sent per AI batch)</span>
+            </div>
+            <label class="btn-accent-pill file-btn" for="statement-file-input">CHOOSE FILE</label>
+            <input type="file" id="statement-file-input" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr-only">
+          </div>
+
+          <div class="dashed-rule-tight"></div>
+
+          <label class="eyebrow" for="batch-input">OR PASTE STATEMENT / MULTIPLE SMS ALERTS</label>
+          <textarea id="batch-input" class="sheet-input mono-input" rows="5" maxlength="6000" placeholder="2026-12-18, Paid ₹1,240 to Blue Tokai Coffee via UPI Ref 412345678901&#10;2026-12-19, A/c XX1234 debited Rs. 3,890 at Amazon India&#10;2026-12-20, Received ₹15,000 from Freelance Client"></textarea>
+
+          <div class="preset-row">
+            <button type="button" class="preset-btn" id="btn-fill-batch-sample">Load Sample Batch</button>
+            <button type="button" class="preset-btn" id="btn-fill-xss-otp-sample">Test OTP + XSS Block</button>
+          </div>
+
+          <button type="button" class="btn-primary-pill" id="btn-run-batch">
+            <span id="btn-run-batch-label">Extract All with Groq AI</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <div class="pipeline-log" id="batch-log" hidden></div>
+        </div>
+
+        <!-- Honest Android Real-Time Bridge Info -->
+        <div class="card info-card">
+          <span class="eyebrow">REAL-TIME ANDROID AUTO-CAPTURE</span>
+          <h3 class="card-h3">Want GPay &amp; PhonePe captured automatically?</h3>
+          <p class="body-sm muted">
+            Chrome on mobile cannot read another app's notifications. Our native Kotlin app under <code>android/</code> uses Android's single <code>NotificationListenerService</code> switch to capture UPI &amp; bank alerts in real time on-device with SQLCipher encryption.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===== TAB 3: ACTIVITY (Heatmap + Ask Groq AI Copilot + Ledger) ===== -->
       <section class="tab-panel" id="tab-activity" hidden>
         <div class="page-head">
-          <span class="eyebrow accent-eyebrow">LEDGER &amp; INSIGHTS</span>
+          <span class="eyebrow accent-eyebrow">LEDGER &amp; COPILOT</span>
           <h1 class="display-h2">Activity</h1>
           <p class="sec-sub" id="tx-count-sub">0 entries</p>
+        </div>
+
+        <!-- Ask My Expenz AI Copilot (Uses live GROQ_API_KEY via /api/ai-ask!) -->
+        <div class="card ai-card">
+          <div class="ai-head">
+            <span class="eyebrow accent-eyebrow">ASK MY EXPENZ AI · GROQ</span>
+            <span class="mono-xs muted" id="ai-copilot-state">READY</span>
+          </div>
+          <div class="ai-input-row">
+            <input type="text" id="ai-question-input" class="sheet-input mono-input" maxlength="260" placeholder="Where am I spending the most?">
+            <button type="button" class="btn-accent-pill" id="btn-ask-ai">ASK</button>
+          </div>
+          <div class="preset-row">
+            <button type="button" class="preset-btn ai-quick" data-q="Where did I spend the most this month?">Top spend</button>
+            <button type="button" class="preset-btn ai-quick" data-q="Am I close to any daily, weekly, or monthly limit?">Limit check</button>
+            <button type="button" class="preset-btn ai-quick" data-q="Give me 3 sharp ways to save INR next week.">Save tips</button>
+          </div>
+          <div class="ai-answer" id="ai-answer-box" hidden></div>
         </div>
 
         <div id="insights-compact-slot"></div>
@@ -122,11 +228,11 @@
         <div id="tx-list-container"></div>
       </section>
 
-      <!-- ===== TAB 3: LIMITS (Daily / Weekly / Monthly + real alerts) ===== -->
+      <!-- ===== TAB 4: LIMITS (Daily / Weekly / Monthly + real alerts) ===== -->
       <section class="tab-panel" id="tab-limits" hidden>
         <div class="page-head row-between">
           <div>
-            <span class="eyebrow accent-eyebrow">ALERTS</span>
+            <span class="eyebrow accent-eyebrow">GUARDRAILS</span>
             <h1 class="display-h2">Limits</h1>
             <p class="sec-sub">Daily, weekly &amp; monthly INR caps</p>
           </div>
@@ -143,93 +249,17 @@
 
         <div id="budgets-content"></div>
       </section>
-
-      <!-- ===== TAB 4: CONTROLS (Auth, Security, AI Parser, Tracking, Export) ===== -->
-      <section class="tab-panel" id="tab-controls" hidden>
-        <div class="page-head">
-          <span class="eyebrow accent-eyebrow">SECURITY &amp; SYSTEM</span>
-          <h1 class="display-h2">Controls</h1>
-          <p class="sec-sub">Account, encryption &amp; zero-config tracking</p>
-        </div>
-
-        <!-- Account / Google Auth Card -->
-        <div class="card controls-card">
-          <span class="eyebrow">ACCOUNT</span>
-          <div class="control-row">
-            <div>
-              <strong class="row-title" id="ctrl-user-name">Guest preview</strong>
-              <span class="sec-sub" id="ctrl-user-sub">Sign in with Google to unlock protected actions</span>
-            </div>
-            <button type="button" class="btn-accent-pill" id="btn-ctrl-auth">SIGN IN</button>
-          </div>
-        </div>
-
-        <!-- Zero-config Smart Detection Mode -->
-        <div class="card controls-card">
-          <div class="control-row">
-            <div>
-              <strong class="row-title">Universal Auto-Tracking</strong>
-              <span class="sec-sub" id="ctrl-track-sub">Detects any bank or UPI alert automatically</span>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="toggle-master" checked>
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="dashed-rule-tight"></div>
-          <div class="control-row">
-            <div>
-              <strong class="row-title">Smart AI fallback (Groq)</strong>
-              <span class="sec-sub" id="ctrl-ai-sub">Server-side proxy with PII redaction</span>
-            </div>
-            <span class="mono-xs muted" id="ctrl-ai-badge">CHECKING</span>
-          </div>
-          <div class="dashed-rule-tight"></div>
-          <div class="control-row">
-            <div>
-              <strong class="row-title">Parser verification tool</strong>
-              <span class="sec-sub">Test detection, XSS defense &amp; OTP blocking</span>
-            </div>
-            <button type="button" class="btn-accent-pill" id="btn-open-tester">TEST</button>
-          </div>
-        </div>
-
-        <!-- Security & Encryption Status -->
-        <div class="card controls-card">
-          <span class="eyebrow">SECURITY POSTURE</span>
-          <div class="sec-checklist">
-            <div class="sec-item"><span class="mark ok">✓</span><span>AES-256-GCM encrypted local vault</span></div>
-            <div class="sec-item"><span class="mark ok">✓</span><span>Zero-XSS DOM (no innerHTML injection)</span></div>
-            <div class="sec-item"><span class="mark ok">✓</span><span>Strict CSP + HSTS + nosniff + X-Frame DENY</span></div>
-            <div class="sec-item"><span class="mark ok">✓</span><span>Rate-limited serverless API (15 req/min/IP)</span></div>
-            <div class="sec-item"><span class="mark ok">✓</span><span>OTP, PIN &amp; account numbers stripped pre-AI</span></div>
-          </div>
-        </div>
-
-        <div class="card controls-card">
-          <span class="eyebrow">APPEARANCE</span>
-          <div class="chip-row" style="margin-top:8px">
-            <button type="button" class="chip" data-theme-pick="dark">Obsidian Dark</button>
-            <button type="button" class="chip" data-theme-pick="light">Cream Paper</button>
-          </div>
-        </div>
-
-        <div class="settings-footer-links">
-          <button type="button" class="link-mono muted-link" id="btn-export-csv">EXPORT CSV</button>
-          <button type="button" class="link-mono danger-text" id="btn-wipe-data">WIPE VAULT</button>
-        </div>
-
-        <p class="preview-footnote">
-          Real OS background notification listening runs in the native Kotlin APK under <code>android/</code>.
-        </p>
-      </section>
     </main>
 
-    <!-- 4-Tab Purposeful Bottom Navigation (Always pinned above Android gesture bar) -->
+    <!-- Always-Visible 4-Tab Pinned Footer -->
     <nav class="bottom-nav" aria-label="Main navigation">
       <button type="button" class="nav-item active" data-tab="home">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="import">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Import</span>
       </button>
       <button type="button" class="nav-item" data-tab="activity">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -239,21 +269,55 @@
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span>Limits</span>
       </button>
-      <button type="button" class="nav-item" data-tab="controls">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
-        <span>Controls</span>
-      </button>
     </nav>
   </div>
 
-  <!-- ========== GOOGLE AUTH GATE MODAL ========== -->
+  <!-- ========== CONTROLS / ACCOUNT / SECURITY MODAL ========== -->
+  <dialog id="controls-dialog" class="sheet-dialog" aria-labelledby="controls-title">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div>
+          <span class="eyebrow accent-eyebrow">SYSTEM</span>
+          <h2 id="controls-title" class="card-h2">Account &amp; Security</h2>
+        </div>
+        <button type="button" class="icon-ghost-btn" data-close="controls-dialog" aria-label="Close">✕</button>
+      </div>
+
+      <div class="control-row">
+        <div>
+          <strong class="row-title" id="ctrl-user-name">Guest preview</strong>
+          <span class="sec-sub" id="ctrl-user-sub">Sign in with Google for Groq AI &amp; vault actions</span>
+        </div>
+        <button type="button" class="btn-accent-pill" id="btn-ctrl-auth">SIGN IN</button>
+      </div>
+
+      <div class="dashed-rule-tight"></div>
+
+      <div class="sec-checklist">
+        <div class="sec-item"><span class="mark ok">✓</span><span>AES-256-GCM encrypted local vault</span></div>
+        <div class="sec-item"><span class="mark ok">✓</span><span>Zero-XSS DOM (no innerHTML / inline JS)</span></div>
+        <div class="sec-item"><span class="mark ok">✓</span><span>Strict CSP + HSTS + nosniff + X-Frame DENY</span></div>
+        <div class="sec-item"><span class="mark ok">✓</span><span>Groq AI proxy with PII redaction &amp; rate limit</span></div>
+        <div class="sec-item"><span class="mark ok">✓</span><span>OTP, PIN, card &amp; account numbers stripped</span></div>
+      </div>
+
+      <div class="dashed-rule-tight"></div>
+
+      <div class="dialog-btn-row">
+        <button type="button" class="btn-ghost-pill" id="btn-export-csv">Export CSV</button>
+        <button type="button" class="btn-danger-pill" id="btn-wipe-data">Wipe Vault</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== GOOGLE AUTH MODAL ========== -->
   <dialog id="auth-dialog" class="sheet-dialog" aria-labelledby="auth-dialog-title">
     <div class="sheet-inner">
       <div class="sheet-head">
         <div>
           <span class="eyebrow accent-eyebrow">AUTHENTICATION</span>
-          <h2 id="auth-dialog-title" class="card-h2">Sign in to continue</h2>
-          <p class="body-sm muted">Sign in with Google before saving limits, running AI parsing, or managing your encrypted vault.</p>
+          <h2 id="auth-dialog-title" class="card-h2">Sign in with Google</h2>
+          <p class="body-sm muted">Required before calling Groq AI parsing, Ask AI Copilot, or saving personal limits.</p>
         </div>
         <button type="button" class="icon-ghost-btn" data-close="auth-dialog" aria-label="Close">✕</button>
       </div>
@@ -262,44 +326,7 @@
       <p class="body-sm muted" id="auth-config-note" hidden></p>
 
       <div class="dashed-rule-tight"></div>
-
-      <button type="button" class="btn-ghost-pill" id="btn-continue-local-vault">Continue in Encrypted Local Vault</button>
-      <p class="preview-footnote">
-        Local Vault stays strictly inside your browser encrypted with AES-256-GCM. It does not impersonate Google Sign-In.
-      </p>
-    </div>
-  </dialog>
-
-  <!-- ========== PARSER / SECURITY TESTER ========== -->
-  <dialog id="sim-dialog" class="sheet-dialog" aria-labelledby="sim-title">
-    <div class="sheet-inner">
-      <div class="sheet-head">
-        <div>
-          <span class="eyebrow accent-eyebrow">UNIVERSAL CLASSIFIER</span>
-          <h2 id="sim-title" class="card-h2">Test any alert</h2>
-          <p class="body-sm muted">No app list needed. Paste any payment, bank, OTP, chat, or XSS payload to verify.</p>
-        </div>
-        <button type="button" class="icon-ghost-btn" data-close="sim-dialog" aria-label="Close">✕</button>
-      </div>
-
-      <label class="eyebrow" for="sim-text">NOTIFICATION TEXT</label>
-      <textarea id="sim-text" class="sheet-input mono-input" rows="2" maxlength="400" placeholder="Debited ₹1,240 at Blue Tokai Coffee via UPI Ref 412345678901"></textarea>
-
-      <div class="preset-row">
-        <button type="button" class="preset-btn" data-txt="Paid ₹1,240 to Blue Tokai Coffee via UPI Ref 412345678901">UPI Debit</button>
-        <button type="button" class="preset-btn" data-txt="A/c XX1234 debited Rs. 3,890 at Amazon India. UTR 998877665544">Bank Alert</button>
-        <button type="button" class="preset-btn" data-txt="Received ₹15,000 from Freelance Client via UPI">Credit</button>
-        <button type="button" class="preset-btn" data-txt="Your OTP is 482910 for txn of ₹750. Do not share.">OTP (Block)</button>
-        <button type="button" class="preset-btn" data-txt="Hey bro send me ₹500 for dinner tonight">Chat (Block)</button>
-        <button type="button" class="preset-btn" data-txt="Paid ₹99 to <img src=x onerror=alert(1)> via UPI">XSS Test</button>
-      </div>
-
-      <button type="button" class="btn-primary-pill" id="btn-run-sim">
-        <span>Classify &amp; Save</span>
-        <span aria-hidden="true">→</span>
-      </button>
-
-      <div class="pipeline-log" id="pipeline-log" hidden></div>
+      <button type="button" class="btn-ghost-pill" id="btn-continue-local-vault">Use Local Vault (No Groq AI)</button>
     </div>
   </dialog>
 

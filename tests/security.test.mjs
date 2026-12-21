@@ -5,6 +5,7 @@ import {
   isSensitiveOtpOrPin,
   redactPiiBeforeAi,
   validateParsedPayload,
+  validateBatchTransactions,
   createRateLimiter,
 } from "../lib/security.js";
 
@@ -62,4 +63,23 @@ test("createRateLimiter blocks burst bypass past maxRequests and resets after wi
   assert.equal(check("5.6.7.8", 3000).allowed, true);
   // After window expires, allowed again
   assert.equal(check("1.2.3.4", 10_500).allowed, true);
+});
+
+test("redactPiiBeforeAi drops entire OTP lines from batch statements", () => {
+  const batch = "Your OTP is 482910 for txn of ₹750. Do not share.\n2026-12-20, Paid ₹500 to Chai Point";
+  const cleaned = redactPiiBeforeAi(batch);
+  assert.ok(!cleaned.includes("482910"));
+  assert.ok(cleaned.includes("Chai Point"));
+});
+
+test("validateBatchTransactions filters invalid entries and validates ISO dates", () => {
+  const out = validateBatchTransactions([
+    { amountMinor: 50000, direction: "DEBIT", status: "NOTIFICATION_SUCCESS", category: "Food & Dining", merchant: "Swiggy", date: "2026-12-20" },
+    { amountMinor: -100, direction: "DEBIT", merchant: "Bad" },
+    { amountMinor: 20000, direction: "CREDIT", merchant: "<script>x</script>", date: "not-a-date" },
+  ]);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].date, "2026-12-20");
+  assert.equal(out[1].date, null);
+  assert.ok(!out[1].merchant.includes("<"));
 });
