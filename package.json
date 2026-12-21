@@ -1,12 +1,12 @@
 {
   "name": "my-expenz",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Zero-config automated INR expense tracker with encrypted local vault, Google Auth gate, and Groq AI proxy.",
+  "description": "Private personal INR expense tracker with encrypted local vault, Groq AI parsing, and spending copilot.",
   "scripts": {
     "start": "npx --yes serve -l 3000 .",
-    "check": "node --check app.js && node --check theme-init.js && node --check api/config.js && node --check api/ai-parse.js",
+    "check": "node --check app.js && node --check theme-init.js && node --check lib/security.js && node --check api/config.js && node --check api/ai-parse.js && node --check api/ai-extract-batch.js && node --check api/ai-ask.js",
     "test": "node --test tests/security.test.mjs"
   }
 }

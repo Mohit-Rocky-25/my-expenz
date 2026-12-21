@@ -88,6 +88,7 @@
   let gisInitialized = false;
   let lastGisTheme = null;
   let txMode = "all";
+  let selectedCategory = null;
   let selectedBudgetPeriod = "DAILY";
   const notifiedAlerts = new Set();
   let toastTimer;
@@ -173,7 +174,7 @@
     } else if (!remoteConfig.googleAuthEnabled) {
       slot.textContent = "";
       note.hidden = false;
-      note.textContent = "Google Sign-In is not configured. Add GOOGLE_CLIENT_ID in Vercel env vars.";
+      note.textContent = "Google Sign-In is not configured. Add GOOGLE_CLIENT_ID in server environment variables.";
     }
   };
 
@@ -455,7 +456,9 @@
     const categories = [...catMap.entries()].sort((a, b) => b[1] - a[1]).map(([name, amt]) => ({ name, amt, pct: curSpend > 0 ? Math.round((amt / curSpend) * 100) : 0 }));
     const topMerchants = [...merchMap.entries()].sort((a, b) => b[1].amt - a[1].amt).slice(0, 5).map(([name, v]) => ({ name, amountInr: Math.round(v.amt / 100), count: v.count }));
     const delta = prevSpend > 0 ? ((curSpend - prevSpend) / prevSpend) * 100 : null;
-    return { curSpend, curIncome, delta, categories, topMerchants, cumulative, heatDays: daily.slice(-20) };
+    const netFlow = curIncome - curSpend;
+    const dailyAvg = now.getDate() > 0 ? Math.round(curSpend / now.getDate()) : 0;
+    return { curSpend, curIncome, netFlow, dailyAvg, delta, categories, topMerchants, cumulative, heatDays: daily.slice(-20) };
   };
 
   // Safe Rendering (ZERO innerHTML)
@@ -534,6 +537,10 @@
     document.getElementById("home-spend-total").textContent = money(a.curSpend, false);
     document.getElementById("home-count-val").textContent = String(state.transactions.length);
     document.getElementById("home-income-val").textContent = money(a.curIncome, false);
+    const netEl = document.getElementById("home-net-val");
+    netEl.textContent = `${a.netFlow > 0 ? "+" : ""}${money(a.netFlow, false)}`;
+    netEl.className = a.netFlow > 0 ? "green" : a.netFlow < 0 ? "error" : "";
+    document.getElementById("home-daily-avg-val").textContent = money(a.dailyAvg, false);
     const delta = document.getElementById("home-delta-pill");
     delta.textContent = a.delta !== null ? `${a.delta >= 0 ? "+" : ""}${a.delta.toFixed(1)}% VS LAST MONTH` : state.transactions.length ? "BASELINE MONTH" : "READY FOR DATA";
     delta.className = `delta-pill${a.delta !== null ? (a.delta > 0 ? " up" : " down") : ""}`;
@@ -559,6 +566,38 @@
       });
       stacked.append(bar, leg);
     } else stacked.hidden = true;
+
+    // Ranked "Where Your Money Goes" category bars
+    const leaksCard = document.getElementById("home-leaks-card");
+    const leaksList = document.getElementById("home-leaks-list");
+    leaksList.textContent = "";
+    if (a.categories.length) {
+      leaksCard.hidden = false;
+      const cs = getComputedStyle(document.documentElement);
+      const pal = ["--chart-1", "--chart-2", "--chart-3", "--chart-4"].map((v) => cs.getPropertyValue(v).trim());
+      a.categories.slice(0, 5).forEach((c, i) => {
+        const row = el("button", "leak-row");
+        row.type = "button";
+        row.addEventListener("click", () => {
+          selectedCategory = c.name;
+          txMode = "DEBIT";
+          document.querySelectorAll("#tx-mode-chips [data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === "DEBIT"));
+          renderActivityTab(computeAnalytics());
+          switchTab("activity");
+        });
+        const top = el("div", "leak-top");
+        top.append(el("strong", "", c.name), el("span", "leak-amt", `${money(c.amt, false)} · ${c.pct}%`));
+        const track = el("div", "leak-track");
+        const fill = el("div", "leak-fill");
+        fill.style.width = `${Math.max(c.pct, 3)}%`;
+        fill.style.background = pal[i % pal.length];
+        track.append(fill);
+        row.append(top, track);
+        leaksList.append(row);
+      });
+    } else {
+      leaksCard.hidden = true;
+    }
 
     // Alert banner
     const alertSlot = document.getElementById("home-alert-slot");
@@ -606,11 +645,28 @@
       });
       card.append(grid); insSlot.append(card);
     }
+    const catFilterRow = document.getElementById("active-category-filter");
+    catFilterRow.textContent = "";
+    if (selectedCategory) {
+      catFilterRow.hidden = false;
+      const pill = el("button", "filter-pill", `CATEGORY: ${selectedCategory} ×`);
+      pill.type = "button";
+      pill.setAttribute("aria-label", `Clear ${selectedCategory} category filter`);
+      pill.addEventListener("click", () => {
+        selectedCategory = null;
+        renderActivityTab(computeAnalytics());
+      });
+      catFilterRow.append(pill);
+    } else {
+      catFilterRow.hidden = true;
+    }
+
     const q = (document.getElementById("tx-search").value || "").trim().toLowerCase();
     const filtered = state.transactions.filter((tx) => {
       if (txMode === "DEBIT" && tx.direction !== "DEBIT") return false;
       if (txMode === "CREDIT" && tx.direction !== "CREDIT") return false;
       if (txMode === "pending" && tx.status !== "PENDING" && tx.status !== "UNVERIFIED") return false;
+      if (selectedCategory && tx.category !== selectedCategory) return false;
       if (q && !`${tx.merchant} ${tx.category} ${tx.ref || ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
@@ -620,6 +676,18 @@
     if (!filtered.length) {
       const empty = el("div", "card empty-card");
       empty.append(el("h3", "", "No matching entries"), el("p", "", "Import a statement or clear active filters."));
+      if (q || txMode !== "all" || selectedCategory) {
+        const clr = el("button", "preset-btn", "Clear filters");
+        clr.type = "button";
+        clr.addEventListener("click", () => {
+          document.getElementById("tx-search").value = "";
+          txMode = "all";
+          selectedCategory = null;
+          document.querySelectorAll("#tx-mode-chips [data-mode]").forEach((x) => x.classList.toggle("active", x.dataset.mode === "all"));
+          renderActivityTab(computeAnalytics());
+        });
+        empty.append(clr);
+      }
       box.append(empty); return;
     }
     const card = el("div", "card tx-card");
@@ -672,8 +740,33 @@
     left.append(h, el("p", "muted", tx.merchant));
     const closeBtn = el("button", "icon-ghost-btn", "✕"); closeBtn.type = "button"; closeBtn.addEventListener("click", () => dlg.close());
     head.append(left, closeBtn); box.append(head);
-    [["Category", tx.category], ["Reference", tx.ref || "Not provided"], ["Extractor", tx.engine || "LOCAL"], ["Date", new Date(tx.occurredAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })], ["Fingerprint", `${tx.fingerprint.slice(0, 12)}…`]]
+    [["Reference", tx.ref || "Not provided"], ["Extractor", tx.engine || "LOCAL"], ["Date", new Date(tx.occurredAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })], ["Fingerprint", `${tx.fingerprint.slice(0, 12)}…`]]
       .forEach(([k, v]) => { const row = el("div", "detail-kv"); row.append(el("span", "", k), el("strong", "", v)); box.append(row); });
+    const editBox = el("div", "detail-edit-box");
+    const catLbl = el("label", "eyebrow", "CATEGORY");
+    catLbl.htmlFor = "detail-category-select";
+    const editRow = el("div", "detail-edit-row");
+    const sel = el("select", "sheet-input");
+    sel.id = "detail-category-select";
+    CATEGORIES.forEach((c) => {
+      const opt = el("option", "", c);
+      opt.value = c;
+      if (c === tx.category) opt.selected = true;
+      sel.append(opt);
+    });
+    const saveCat = el("button", "btn-accent-pill", "SAVE");
+    saveCat.type = "button";
+    saveCat.addEventListener("click", async () => {
+      tx.category = sel.value;
+      await saveState();
+      checkBudgetAlerts(true);
+      renderAll();
+      dlg.close();
+      showToast(`CATEGORY: ${tx.category.toUpperCase()}`);
+    });
+    editRow.append(sel, saveCat);
+    editBox.append(catLbl, editRow);
+    box.append(editBox);
     const del = el("button", "btn-danger-pill", "Delete Transaction"); del.type = "button";
     del.addEventListener("click", async () => { state.transactions = state.transactions.filter((t) => t.id !== tx.id); await saveState(); dlg.close(); renderAll(); showToast("DELETED"); });
     box.append(del); dlg.showModal();
@@ -735,10 +828,12 @@
   document.getElementById("statement-file-input").addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 1_000_000) { showToast("FILE TOO LARGE (MAX 1MB)"); return; }
+    if (file.size > 1_000_000) { showToast("FILE TOO LARGE (MAX 1MB)"); e.target.value = ""; return; }
     const text = await file.text();
+    const truncated = text.length > 6000;
     document.getElementById("batch-input").value = text.slice(0, 6000);
-    showToast(`LOADED ${file.name.slice(0, 24)}`);
+    showToast(truncated ? `LOADED FIRST 6,000 CHARS OF ${file.name.slice(0, 18)}` : `LOADED ${file.name.slice(0, 24)}`);
+    e.target.value = "";
   });
 
   document.getElementById("btn-fill-batch-sample").addEventListener("click", () => { document.getElementById("batch-input").value = SAMPLE_BATCH; });
@@ -751,6 +846,31 @@
   });
   document.getElementById("btn-run-batch").addEventListener("click", () => requireAuth(() => runBatchImport()));
 
+  // Local summary fallback when Groq AI / Google Sign-In is not active
+  const buildLocalInsightAnswer = (a) => {
+    if (!state.transactions.length) {
+      return "LOCAL SUMMARY\n• No entries yet — import a statement or load the sample month on Home first.\n• Sign in with Google for Groq AI recommendations.";
+    }
+    const lines = [
+      "LOCAL SUMMARY (on-device vault)",
+      `• This month: ${money(a.curSpend, false)} spent, ${money(a.curIncome, false)} income, ${a.netFlow >= 0 ? "+" : ""}${money(a.netFlow, false)} net (${money(a.dailyAvg, false)}/day avg).`,
+    ];
+    if (a.categories.length) {
+      lines.push(`• Top leak: ${a.categories[0].name} — ${money(a.categories[0].amt, false)} (${a.categories[0].pct}% of spend).`);
+    }
+    if (a.topMerchants.length) {
+      lines.push(`• Top merchant: ${a.topMerchants[0].name} — ₹${a.topMerchants[0].amountInr} (${a.topMerchants[0].count}x).`);
+    }
+    const alerts = computeBudgetStatuses().filter((b) => b.ratio >= 0.8);
+    if (alerts.length) {
+      lines.push(`• Active limit alerts: ${alerts.map((b) => `${b.period} ${b.category} (${b.pct}%)`).join(", ")}.`);
+    } else if (state.budgets.length) {
+      lines.push("• Limits: all configured caps are currently under 80%.");
+    }
+    lines.push("• Sign in with Google for personalized Groq AI answers.");
+    return lines.join("\n");
+  };
+
   // Ask My Expenz AI Copilot
   const askAi = async (q) => {
     const box = document.getElementById("ai-answer-box");
@@ -759,12 +879,12 @@
     box.hidden = false;
     box.textContent = "Thinking with Groq AI...";
 
+    const a = computeAnalytics();
     if (!remoteConfig.groqEnabled || auth.mode !== "google" || !auth.idToken) {
-      box.textContent = "Sign in with Google to ask My Expenz AI (powered server-side by Groq openai/gpt-oss-120b using only your anonymized INR totals).";
+      box.textContent = buildLocalInsightAnswer(a);
       return;
     }
 
-    const a = computeAnalytics();
     const summary = {
       monthSpendInr: Math.round(a.curSpend / 100),
       monthIncomeInr: Math.round(a.curIncome / 100),
@@ -793,6 +913,9 @@
   };
 
   document.getElementById("btn-ask-ai").addEventListener("click", () => requireAuth(() => askAi(document.getElementById("ai-question-input").value)));
+  document.getElementById("ai-question-input").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); requireAuth(() => askAi(e.target.value)); }
+  });
   document.querySelectorAll(".ai-quick").forEach((b) => b.addEventListener("click", () => {
     document.getElementById("ai-question-input").value = b.dataset.q;
     requireAuth(() => askAi(b.dataset.q));
@@ -828,10 +951,29 @@
     state.budgets.push({ id, period: selectedBudgetPeriod, category: cat, limitMinor: Math.round(val * 100) });
     await saveState(); document.getElementById("budget-dialog").close(); checkBudgetAlerts(true); renderAll(); showToast(`${selectedBudgetPeriod} LIMIT SAVED`);
   }));
+  document.getElementById("budget-amount").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); document.getElementById("btn-save-budget").click(); }
+  });
+
+  // Fallback light-dismiss for browsers without <dialog closedby="any">
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+      dialog.addEventListener("click", (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height && rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+        if (!inside) dialog.close();
+      });
+    });
+  }
 
   document.getElementById("btn-export-csv").addEventListener("click", () => requireAuth(() => {
     if (!state.transactions.length) { showToast("NOTHING TO EXPORT"); return; }
-    const esc = (v) => { const s = safeText(String(v ?? ""), 120); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const esc = (v) => {
+      let s = safeText(String(v ?? ""), 120);
+      if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
     const header = "occurred_at,direction,amount_inr,merchant,category,status,ref,fingerprint";
     const rows = state.transactions.map((t) => [new Date(t.occurredAt).toISOString(), t.direction, (t.amountMinor / 100).toFixed(2), t.merchant, t.category, t.status, t.ref || "", t.fingerprint].map(esc).join(","));
     const blob = new Blob([[header, ...rows].join("\r\n")], { type: "text/csv;charset=utf-8" });

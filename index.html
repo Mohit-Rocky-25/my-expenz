@@ -71,7 +71,7 @@
           <div class="stacked-section" id="home-stacked-section" hidden></div>
         </div>
 
-        <!-- Compact Metric Pair -->
+        <!-- Compact 2x2 Metric Grid -->
         <div class="metric-grid">
           <div class="card metric-tile">
             <span class="eyebrow">ENTRIES</span>
@@ -81,6 +81,23 @@
             <span class="eyebrow">INCOME</span>
             <strong class="green" id="home-income-val">₹0</strong>
           </div>
+          <div class="card metric-tile">
+            <span class="eyebrow">NET FLOW</span>
+            <strong id="home-net-val">₹0</strong>
+          </div>
+          <div class="card metric-tile">
+            <span class="eyebrow">DAILY AVG</span>
+            <strong id="home-daily-avg-val">₹0</strong>
+          </div>
+        </div>
+
+        <!-- Ranked Top Spending Leaks (click any bar to filter Activity) -->
+        <div class="card leaks-card" id="home-leaks-card" hidden>
+          <div class="section-row">
+            <span class="eyebrow accent-eyebrow">WHERE YOUR MONEY GOES</span>
+            <span class="mono-xs muted">TAP TO FILTER</span>
+          </div>
+          <div class="leaks-list" id="home-leaks-list"></div>
         </div>
 
         <!-- Clear Action Box: How Data Actually Enters My Expenz -->
@@ -151,7 +168,7 @@
           <div class="upload-head">
             <div>
               <strong class="row-title">Upload Bank or UPI Statement</strong>
-              <span class="sec-sub">Supports `.csv`, `.tsv`, `.txt` (max 6,000 chars sent per AI batch)</span>
+              <span class="sec-sub">Supports <code>.csv</code>, <code>.tsv</code>, <code>.txt</code> (max 6,000 chars sent per AI batch)</span>
             </div>
             <label class="btn-accent-pill file-btn" for="statement-file-input">CHOOSE FILE</label>
             <input type="file" id="statement-file-input" accept=".csv,.tsv,.txt,text/csv,text/plain" class="sr-only">
@@ -200,6 +217,7 @@
             <span class="mono-xs muted" id="ai-copilot-state">READY</span>
           </div>
           <div class="ai-input-row">
+            <label class="sr-only" for="ai-question-input">Ask a question about your INR spending</label>
             <input type="text" id="ai-question-input" class="sheet-input mono-input" maxlength="260" placeholder="Where am I spending the most?">
             <button type="button" class="btn-accent-pill" id="btn-ask-ai">ASK</button>
           </div>
@@ -215,6 +233,7 @@
 
         <div class="search-pill">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label class="sr-only" for="tx-search">Search transactions</label>
           <input type="search" id="tx-search" placeholder="Search merchant, category, ref..." autocomplete="off">
         </div>
 
@@ -224,6 +243,8 @@
           <button type="button" class="chip" data-mode="CREDIT">Credits</button>
           <button type="button" class="chip" data-mode="pending">Review</button>
         </div>
+
+        <div class="active-filter-row" id="active-category-filter" hidden></div>
 
         <div id="tx-list-container"></div>
       </section>
@@ -273,7 +294,7 @@
   </div>
 
   <!-- ========== CONTROLS / ACCOUNT / SECURITY MODAL ========== -->
-  <dialog id="controls-dialog" class="sheet-dialog" aria-labelledby="controls-title">
+  <dialog id="controls-dialog" class="sheet-dialog" closedby="any" aria-labelledby="controls-title">
     <div class="sheet-inner">
       <div class="sheet-head">
         <div>
@@ -311,7 +332,7 @@
   </dialog>
 
   <!-- ========== GOOGLE AUTH MODAL ========== -->
-  <dialog id="auth-dialog" class="sheet-dialog" aria-labelledby="auth-dialog-title">
+  <dialog id="auth-dialog" class="sheet-dialog" closedby="any" aria-labelledby="auth-dialog-title">
     <div class="sheet-inner">
       <div class="sheet-head">
         <div>
@@ -331,12 +352,12 @@
   </dialog>
 
   <!-- ========== DETAIL MODAL ========== -->
-  <dialog id="detail-dialog" class="sheet-dialog" aria-labelledby="detail-title">
+  <dialog id="detail-dialog" class="sheet-dialog" closedby="any" aria-labelledby="detail-title">
     <div class="sheet-inner" id="detail-content"></div>
   </dialog>
 
   <!-- ========== LIMIT MODAL ========== -->
-  <dialog id="budget-dialog" class="sheet-dialog" aria-labelledby="budget-dialog-title">
+  <dialog id="budget-dialog" class="sheet-dialog" closedby="any" aria-labelledby="budget-dialog-title">
     <div class="sheet-inner">
       <div class="sheet-head">
         <div>
@@ -345,8 +366,8 @@
         </div>
         <button type="button" class="icon-ghost-btn" data-close="budget-dialog" aria-label="Close">✕</button>
       </div>
-      <label class="eyebrow">PERIOD</label>
-      <div class="chip-row" id="budget-period-chips">
+      <span class="eyebrow" id="budget-period-label">PERIOD</span>
+      <div class="chip-row" id="budget-period-chips" role="group" aria-labelledby="budget-period-label">
         <button type="button" class="chip active" data-period="DAILY">Daily</button>
         <button type="button" class="chip" data-period="WEEKLY">Weekly</button>
         <button type="button" class="chip" data-period="MONTHLY">Monthly</button>

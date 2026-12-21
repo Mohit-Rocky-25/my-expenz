@@ -23,7 +23,7 @@ export default async function handler(req, res) {
 
   if (!process.env.GROQ_API_KEY || !process.env.GOOGLE_CLIENT_ID) {
     return res.status(503).json({
-      error: "AI parsing requires GROQ_API_KEY and GOOGLE_CLIENT_ID set in Vercel Environment Variables.",
+      error: "AI parsing requires GROQ_API_KEY and GOOGLE_CLIENT_ID in server environment variables.",
     });
   }
 

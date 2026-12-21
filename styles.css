@@ -320,6 +320,7 @@ body { display: flex; justify-content: center; align-items: stretch; }
 .mono-xs { font-family: var(--font-mono); font-weight: 700; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 .muted { color: var(--text-sec); }
 .sec-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); line-height: 17px; }
+.sec-sub code { font-family: var(--font-mono); font-size: 11px; color: var(--text-sec); }
 .row-title { font-size: 13.5px; font-weight: 600; display: block; }
 
 /* ========== SCROLLABLE CONTENT ========== */
@@ -400,6 +401,48 @@ body { display: flex; justify-content: center; align-items: stretch; }
   font-variant-numeric: tabular-nums;
 }
 .metric-tile strong.green { color: var(--green); }
+.metric-tile strong.error { color: var(--error); }
+
+/* ========== WHERE YOUR MONEY GOES ========== */
+.leaks-card { display: flex; flex-direction: column; gap: 10px; }
+.leaks-list { display: flex; flex-direction: column; gap: 9px; }
+.leak-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  cursor: pointer;
+}
+.leak-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.leak-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.leak-top strong { font-weight: 600; }
+.leak-amt { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-sec); font-variant-numeric: tabular-nums; }
+.leak-track { width: 100%; height: 7px; border-radius: 99px; background: var(--surface-elevated); overflow: hidden; }
+.leak-fill { height: 100%; border-radius: inherit; }
+
+.active-filter-row { display: flex; align-items: center; gap: 8px; }
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--accent-bg);
+  color: var(--eyebrow-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+:root[data-theme="light"] .filter-pill { color: #0b0b0b; }
 
 /* ========== HOW IT WORKS / FLOW CARD ========== */
 .flow-card { display: flex; flex-direction: column; gap: 10px; }
@@ -759,6 +802,9 @@ body { display: flex; justify-content: center; align-items: stretch; }
 .detail-kv { display: flex; justify-content: space-between; padding: 9px 0; font-size: 13px; border-bottom: 1px dashed var(--border-dashed); }
 .detail-kv:last-child { border-bottom: 0; }
 .detail-kv span { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; }
+.detail-edit-box { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.detail-edit-row { display: flex; gap: 8px; align-items: center; }
+.detail-edit-row select { flex: 1; min-width: 0; }
 .dialog-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 .toast {
