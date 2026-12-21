@@ -680,8 +680,14 @@
   };
 
   const switchTab = (tab) => {
+    if (!document.getElementById(`tab-${tab}`)) return;
     document.querySelectorAll(".tab-panel").forEach((p) => { p.hidden = p.id !== `tab-${tab}`; });
-    document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle("active", active);
+      if (active) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
     document.getElementById("screen-scroll").scrollTop = 0;
   };
 
